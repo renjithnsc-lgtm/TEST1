@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Broadcast Data Entry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js?v=4"></script>
+    <script>
+        Auth.checkAuth();
+        if (Auth.getCurrentUser() !== 'admin') {
+            window.location.href = 'index.html';
+        }
+    </script>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 style="margin: 0;">User Management</h1>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="window.location.href='index.html'" class="btn btn-secondary">
+                        <span class="icon">⬅</span> Back to Dashboard
+                    </button>
+                    <button onclick="Auth.logout()" class="btn btn-danger">
+                        <span class="icon">🚪</span> Logout
+                    </button>
+                </div>
+            </div>
+            <p>View and manage all registered users.</p>
+        </header>
+
+        <section class="glass-panel table-section">
+            <div class="table-container">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- User rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const users = await Auth.getUsers();
+            const tbody = document.getElementById('userTableBody');
+
+            users.forEach(user => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.username === 'admin' ? '<span style="color: #4ade80; font-weight: bold;">Admin</span>' : 'User'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+    </script>
+</body>
+
+</html>

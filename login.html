@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Broadcast Data Entry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-container {
+            max-width: 400px;
+            margin: 10vh auto;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container login-container">
+        <header>
+            <h1>Login</h1>
+            <p>Welcome back</p>
+        </header>
+
+        <section class="glass-panel">
+            <form id="loginForm">
+                <div class="input-group" style="margin-bottom: 1.5rem; text-align: left;">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Username" required>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 1rem; text-align: left;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+
+                <div style="text-align: left; margin-bottom: 2rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
+                        <input type="checkbox"
+                            onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';">
+                        Show Password
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    Login <span class="icon">➜</span>
+                </button>
+                <div id="loginError" style="color: var(--danger-color); margin-top: 1rem; display: none;">
+                    Invalid username or password
+                </div>
+            </form>
+        </section>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Default: admin / password123 | System v4.0</p>
+    </div>
+
+    <script src="auth.js?v=4"></script>
+    <script>
+        // Prevent redirect loop if already logged in
+        if (Auth.getCurrentUser()) {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            const result = await Auth.login(user, pass);
+            if (result.success) {
+                window.location.href = 'index.html';
+            } else {
+                const err = document.getElementById('loginError');
+                err.textContent = result.message || 'Invalid username or password';
+                err.style.display = 'block';
+                err.classList.add('shake');
+            }
+        });
+    </script>
+</body>
+
+</html>

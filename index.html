@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek Data Entry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="auth.js?v=4"></script>
+    <script>Auth.checkAuth();</script>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                <div style="display: flex; gap: 1rem;">
+                    <!-- User Menu -->
+                    <!-- Create User Button Removed -->
+                    <button id="btnManageUsers" style="display: none;" onclick="window.location.href='users.html'"
+                        class="btn btn-info" style="background: #0ea5e9;">
+                        <span class="icon">👥</span> Manage Users
+                    </button>
+                    <button onclick="migrateData()" class="btn" style="background: #8b5cf6;">
+                        <span class="icon">🚀</span> Migrate Data
+                    </button>
+                    <button onclick="document.getElementById('passwordModal').style.display='flex'" <button
+                        onclick="document.getElementById('passwordModal').style.display='flex'"
+                        class="btn btn-secondary">
+                        <span class="icon">🔑</span> Change Password
+                    </button>
+                    <button onclick="Auth.logout()" class="btn btn-danger">
+                        <span class="icon">🚪</span> Logout
+                    </button>
+                </div>
+                <nav class="top-nav">
+                    <a href="schedule.html" class="btn btn-secondary">Programme Schedule <span class="icon">➡</span></a>
+                </nav>
+            </div>
+            <h1>Broadcast Data Entry</h1>
+            <p>Manage your programme schedule with style.</p>
+        </header>
+
+        <section class="glass-panel form-section">
+            <form id="entryForm">
+                <input type="hidden" id="editIndex" value="-1">
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="programmeName">Programme Name</label>
+                        <select id="programmeName" required>
+                            <option value="" disabled selected>Select Programme</option>
+                            <!-- Options will be populated from Schedule data -->
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="transmission">Transmission</label>
+                        <select id="transmission" required>
+                            <option value="" disabled selected>Select Transmission</option>
+                            <option value="Transmission 1">Transmission 1</option>
+                            <option value="Transmission 2">Transmission 2</option>
+                            <option value="Transmission 3">Transmission 3</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="broadcastTime">Broadcast Time</label>
+                        <input type="time" id="broadcastTime" required>
+                    </div>
+
+                    <div class="input-group" style="grid-column: 1 / -1;">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" placeholder="Notes will appear here..." rows="3"
+                            style="background: var(--input-bg); border: 1px solid var(--glass-border); border-radius: 0.5rem; padding: 0.75rem; color: #fff; width: 100%; transition: all 0.3s ease;"></textarea>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" id="btnAdd" class="btn btn-primary">
+                        <span class="icon">+</span> Add
+                    </button>
+                    <!-- Edit button is contextual, usually replaces Add or handled via table actions, 
+                         but user asked for explicit buttons. We'll handle 'Edit' logic via state 
+                         change on the 'Add' button or explicit mode. 
+                         For this design, 'Edit' mode toggles the Add button to Save Changes.
+                         We also need 'Save' and 'Print' as requested.
+                    -->
+                    <button type="button" id="btnUpdate" class="btn btn-info hidden">
+                        <span class="icon">✎</span> Update
+                    </button>
+
+                    <button type="button" id="btnSave" class="btn btn-success">
+                        <span class="icon">💾</span> Save
+                    </button>
+
+                    <button type="button" id="btnPrint" class="btn btn-secondary">
+                        <span class="icon">🖨️</span> Print
+                    </button>
+
+                    <button type="button" id="btnExport" class="btn btn-warning" style="background: #eab308;">
+                        <span class="icon">📥</span> Export CSV
+                    </button>
+
+                    <button type="button" id="btnReset" class="btn btn-danger">
+                        <span class="icon">✖</span> Clear
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="glass-panel table-section">
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Programme Name</th>
+                            <th>Transmission</th>
+                            <th>Date</th>
+                            <th>Broadcast Time</th>
+                            <th>Notes</th>
+                            <th>Entered By</th>
+                            <th class="actions-col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data rows will be inserted here -->
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state">
+                    <p>No records found. Start adding some data!</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="passwordModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center;">
+        <div class="glass-panel" style="width: 100%; max-width: 400px; margin: 0;">
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">Change Password</h2>
+            <form id="changePasswordForm">
+                <div class="input-group" style="margin-bottom: 1rem;">
+                    <label>Old Password</label>
+                    <input type="password" id="oldPassword" required>
+                </div>
+                <div class="input-group" style="margin-bottom: 1.5rem;">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Update</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;"
+                        onclick="document.getElementById('passwordModal').style.display='none'">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldP = document.getElementById('oldPassword').value;
+            const newP = document.getElementById('newPassword').value;
+            const result = await Auth.changePassword(oldP, newP);
+
+            if (result.success) {
+                alert(result.message);
+                document.getElementById('passwordModal').style.display = 'none';
+                document.getElementById('changePasswordForm').reset();
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+    <!-- Register Modal Removed -->
+
+    <script>
+        async function migrateData() {
+            if (!confirm('This will upload your local browser data to the SQL database. Continue?')) return;
+
+            const records = JSON.parse(localStorage.getItem('broadcastRecords')) || [];
+            const schedule = JSON.parse(localStorage.getItem('scheduleRecords')) || [];
+
+            try {
+                const response = await fetch('/api/migrate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ records, schedule })
+                });
+                const result = await response.json();
+                alert(result.message);
+                location.reload();
+            } catch (e) {
+                alert('Migration failed: ' + e.message);
+            }
+        }
+
+        // Show Admin Button check
+        if (Auth.getCurrentUser() === 'admin') {
+            const btnManage = document.getElementById('btnManageUsers');
+            if (btnManage) btnManage.style.display = 'inline-flex';
+        }
+    </script>
+</body>
+
+</html>
